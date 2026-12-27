@@ -61,9 +61,13 @@ jobs:
             exit 1
           fi
 
+          # Cookie jar is required: set-bypass-cookie + Location redirects otherwise loop (curl 47).
           tmp="$(mktemp)"
+          cj="$(mktemp)"
+          trap 'rm -f "$tmp" "$cj"' EXIT
           set +e
           code="$(curl -sS -L --location-trusted --max-redirs 20 --max-time 60 \
+            -c "$cj" -b "$cj" \
             -H "x-vercel-protection-bypass: ${BYPASS}" \
             -H "x-vercel-set-bypass-cookie: true" \
             -o "$tmp" -w "%{http_code}" \
